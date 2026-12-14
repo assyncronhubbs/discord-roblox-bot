@@ -53,6 +53,22 @@ client.on('messageCreate', message => {
   console.log('LINK:', joinUrl);
 });
 
+client.on('error', error => {
+  console.error('ERRO DO DISCORD:', error);
+});
+
+client.on('shardError', error => {
+  console.error('ERRO NA CONEXÃO:', error);
+});
+
+client.on('shardDisconnect', event => {
+  console.log('DISCORD DESCONECTADO:', event.code);
+});
+
+client.on('shardReconnecting', () => {
+  console.log('TENTANDO RECONECTAR AO DISCORD...');
+});
+
 app.get('/', (req, res) => {
   res.send('Roblox Server Bot online!');
 });
