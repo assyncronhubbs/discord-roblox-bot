@@ -12,15 +12,22 @@ const client = new Client({
   ]
 });
 
+// LOGS INTERNOS DO DISCORD
+client.on('debug', info => {
+  console.log('[DISCORD DEBUG]', info);
+});
+
+client.on('ready', () => {
+  console.log('================================');
+  console.log('BOT ONLINE:', client.user.tag);
+  console.log('CANAL:', CHANNEL_ID);
+  console.log('================================');
+});
+
 const TOKEN = process.env.DISCORD_TOKEN;
 const CHANNEL_ID = process.env.CHANNEL_ID;
 
 let servers = [];
-
-client.once('ready', () => {
-  console.log('BOT ONLINE:', client.user.tag);
-  console.log('CANAL MONITORADO:', CHANNEL_ID);
-});
 
 client.on('messageCreate', message => {
   if (message.channelId !== CHANNEL_ID) return;
@@ -82,14 +89,6 @@ if (!TOKEN) {
   console.error('DISCORD_TOKEN NÃO CONFIGURADO!');
 } else {
   console.log('Token encontrado. Iniciando conexão...');
-
-  console.log('Estado inicial:', client.isReady());
-
-  setTimeout(() => {
-    console.log('===== DIAGNÓSTICO =====');
-    console.log('Conectado:', client.isReady());
-    console.log('Status WebSocket:', client.ws.status);
-  }, 15000);
 
   client.login(TOKEN)
     .then(() => console.log('LOGIN INICIADO COM SUCESSO!'))
