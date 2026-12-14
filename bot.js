@@ -58,6 +58,6 @@ app.listen(process.env.PORT || 3000, () => {
 console.log('Token configurado:', Boolean(TOKEN));
 console.log('Tentando conectar ao Discord...');
 
-client.login(TOKEN).catch(error => {
-  console.error('Erro ao conectar ao Discord:', error);
-});
+client.login(TOKEN)
+  .then(() => console.log('Login aceito pelo Discord!'))
+  .catch(error => console.error('ERRO LOGIN:', error));
