@@ -3,7 +3,6 @@ const { Client, GatewayIntentBits } = require('discord.js');
 const express = require('express');
 
 const app = express();
-app.use(express.json());
 
 const client = new Client({
   intents: [
@@ -19,18 +18,19 @@ const CHANNEL_ID = process.env.CHANNEL_ID;
 let servers = [];
 
 client.once('ready', () => {
-  console.log(`BOT ONLINE: ${client.user.tag}`);
-  console.log(`Monitorando o canal: ${CHANNEL_ID}`);
+  console.log('================================');
+  console.log('BOT ONLINE:', client.user.tag);
+  console.log('CANAL:', CHANNEL_ID);
+  console.log('================================');
 });
 
-client.on('messageCreate', (message) => {
+client.on('messageCreate', message => {
   if (message.channelId !== CHANNEL_ID) return;
 
   console.log('Mensagem recebida no canal!');
   console.log('Autor é bot?', message.author.bot);
 
-  const content = message.content;
-  const place = content.match(/TeleportToPlaceInstance\((\d+)/);
+  const place = message.content.match(/TeleportToPlaceInstance\((\d+)/);
 
   if (place) {
     servers.unshift({
@@ -39,34 +39,40 @@ client.on('messageCreate', (message) => {
     });
 
     servers = servers.slice(0, 20);
-
-    console.log('NOVA NOTIFICAÇÃO RECEBIDA!');
-    console.log('Place ID:', place[1]);
+    console.log('NOVA NOTIFICAÇÃO:', place[1]);
   }
 });
 
-client.on('shardDisconnect', () => {
-  console.log('BOT DESCONECTADO DO DISCORD!');
+client.on('shardReady', id => {
+  console.log('Gateway conectado. Shard:', id);
 });
 
-client.on('shardReconnecting', () => {
-  console.log('BOT TENTANDO RECONECTAR...');
+client.on('shardDisconnect', (event, id) => {
+  console.log('DESCONECTADO:', event.code, event.reason, 'Shard:', id);
+});
+
+client.on('shardReconnecting', id => {
+  console.log('TENTANDO RECONECTAR. Shard:', id);
 });
 
 client.on('shardError', error => {
-  console.error('ERRO NA CONEXÃO:', error);
+  console.error('ERRO GATEWAY:', error);
 });
 
 client.on('error', error => {
-  console.error('ERRO DO DISCORD:', error);
+  console.error('ERRO DISCORD:', error);
 });
 
-app.get('/servers', (req, res) => {
-  res.json(servers);
+client.on('warn', warning => {
+  console.warn('AVISO:', warning);
 });
 
 app.get('/', (req, res) => {
   res.send('Roblox Server Bot online!');
+});
+
+app.get('/servers', (req, res) => {
+  res.json(servers);
 });
 
 app.listen(process.env.PORT || 3000, () => {
@@ -74,12 +80,11 @@ app.listen(process.env.PORT || 3000, () => {
 });
 
 if (!TOKEN) {
-  console.error('ERRO: DISCORD_TOKEN NÃO CONFIGURADO!');
+  console.error('DISCORD_TOKEN NÃO CONFIGURADO!');
 } else {
-  console.log('Token configurado!');
-  console.log('Tentando conectar ao Discord...');
+  console.log('Token encontrado. Iniciando conexão...');
 
   client.login(TOKEN)
-    .then(() => console.log('Login aceito pelo Discord!'))
-    .catch(error => console.error('ERRO LOGIN:', error));
+    .then(() => console.log('LOGIN INICIADO COM SUCESSO!'))
+    .catch(error => console.error('FALHA NO LOGIN:', error));
 }
