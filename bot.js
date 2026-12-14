@@ -4,8 +4,16 @@ const express = require('express');
 const https = require('https');
 
 https.get('https://discord.com/api/v10/gateway', res => {
-  console.log('TESTE DISCORD:', res.statusCode);
-  res.resume();
+  console.log('STATUS DISCORD:', res.statusCode);
+  console.log('CABEÇALHOS:', res.headers);
+
+  let data = '';
+
+  res.on('data', chunk => data += chunk);
+
+  res.on('end', () => {
+    console.log('RESPOSTA DISCORD:', data);
+  });
 }).on('error', err => {
   console.log('ERRO DE REDE:', err.message);
 });
