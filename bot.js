@@ -1,3 +1,4 @@
+
 const { Client, GatewayIntentBits } = require('discord.js');
 const express = require('express');
 
@@ -17,37 +18,41 @@ const CHANNEL_ID = process.env.CHANNEL_ID;
 
 let servers = [];
 
+client.once('ready', () => {
+  console.log(`Bot conectado como ${client.user.tag}`);
+});
+
 client.on('messageCreate', (message) => {
   if (message.author.bot && message.channelId === CHANNEL_ID) {
     const content = message.content;
 
     const place = content.match(/TeleportToPlaceInstance\((\d+)/);
-    const job = content.match(/,\s*"([a-f0-9-]{36})"/i);
 
-    if (place && job) {
+    if (place) {
       servers.unshift({
         placeId: place[1],
-        jobId: job[1],
         receivedAt: new Date().toISOString()
       });
 
       servers = servers.slice(0, 20);
+
       console.log('Nova notificação recebida!');
     }
   }
 });
 
 app.get('/servers', (req, res) => {
-  res.json(servers.map(({ placeId, receivedAt }) => ({
-    placeId,
-    receivedAt
-  })));
+  res.json(servers);
 });
 
 app.get('/', (req, res) => {
   res.send('Roblox Server Bot online!');
 });
 
-app.listen(process.env.PORT || 3000);
+app.listen(process.env.PORT || 3000, () => {
+  console.log('Servidor web iniciado!');
+});
 
-client.login(TOKEN);
+client.login(TOKEN).catch(error => {
+  console.error('Erro ao conectar ao Discord:', error);
+});
