@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -22,6 +23,15 @@ h1 { color: #a78bfa; }
   max-width: 400px;
 }
 small { color: #aaa; }
+a {
+  display: inline-block;
+  background: #8b5cf6;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  margin-top: 10px;
+}
 </style>
 </head>
 
@@ -40,9 +50,11 @@ async function carregarServidores() {
       "https://discord-roblox-bot-526q.onrender.com/servers"
     );
 
+    if (!resposta.ok) throw new Error("Erro na API");
+
     const servidores = await resposta.json();
 
-    if (servidores.length === 0) {
+    if (!servidores.length) {
       painel.textContent = "Nenhuma notificação recebida.";
       return;
     }
@@ -52,6 +64,10 @@ async function carregarServidores() {
         <h3>Servidor detectado</h3>
         <p>Place ID: ${servidor.placeId}</p>
         <small>${new Date(servidor.receivedAt).toLocaleString("pt-BR")}</small>
+        <br>
+        <a href="${servidor.joinUrl}" target="_blank" rel="noopener">
+          ENTRAR NO SERVIDOR
+        </a>
       </div>
     `).join("");
 
