@@ -1,83 +1,54 @@
 
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Roblox Server Panel</title>
+<div class="generator">
+  <h3>GERAR LINK DE ENTRADA</h3>
 
-<style>
-body {
-  background: #101014;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-  padding: 25px;
-}
-h1 { color: #a78bfa; }
-.server {
-  background: #202027;
-  padding: 18px;
-  margin: 15px auto;
-  border-radius: 12px;
-  max-width: 400px;
-}
-small { color: #aaa; }
-a {
-  display: inline-block;
-  background: #8b5cf6;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  text-decoration: none;
-  margin-top: 10px;
-}
-</style>
-</head>
+  <textarea id="script" placeholder="Cole o script aqui..."></textarea>
 
-<body>
-<h1>ROBLOX SERVER PANEL</h1>
-<p>Notificações recebidas pelo Discord</p>
+  <br>
+  <button onclick="colarServidor()">COLAR SERVIDOR</button>
+  <button onclick="gerarLink()">IDENTIFICAR</button>
 
-<div id="servers">Carregando...</div>
+  <div id="resultado"></div>
+</div>
 
 <script>
-async function carregarServidores() {
-  const painel = document.getElementById("servers");
+async function colarServidor() {
+  const campo = document.getElementById("script");
 
   try {
-    const resposta = await fetch(
-      "https://discord-roblox-bot-526q.onrender.com/servers"
-    );
-
-    if (!resposta.ok) throw new Error("Erro na API");
-
-    const servidores = await resposta.json();
-
-    if (!servidores.length) {
-      painel.textContent = "Nenhuma notificação recebida.";
-      return;
-    }
-
-    painel.innerHTML = servidores.map(servidor => `
-      <div class="server">
-        <h3>Servidor detectado</h3>
-        <p>Place ID: ${servidor.placeId}</p>
-        <small>${new Date(servidor.receivedAt).toLocaleString("pt-BR")}</small>
-        <br>
-        <a href="${servidor.joinUrl}" target="_blank" rel="noopener">
-          ENTRAR NO SERVIDOR
-        </a>
-      </div>
-    `).join("");
-
+    campo.value = await navigator.clipboard.readText();
+    gerarLink();
   } catch {
-    painel.textContent = "Não foi possível carregar as notificações.";
+    alert("Permita o acesso à área de transferência no navegador.");
   }
 }
 
-carregarServidores();
-setInterval(carregarServidores, 10000);
+function gerarLink() {
+  const texto = document.getElementById("script").value;
+
+  const match = texto.match(
+    /TeleportToPlaceInstance\s*\(\s*(\d+)\s*,\s*["']([^"']+)["']/
+  );
+
+  const resultado = document.getElementById("resultado");
+
+  if (!match) {
+    resultado.textContent = "Script inválido.";
+    return;
+  }
+
+  const link = "https://assyncronhubbs.github.io/discord-roblox-bot/joiner/?placeId="
+    + encodeURIComponent(match[1])
+    + "&gameInstanceId="
+    + encodeURIComponent(match[2]);
+
+  resultado.innerHTML = "";
+
+  const a = document.createElement("a");
+  a.href = link;
+  a.textContent = link;
+  a.target = "_blank";
+  a.rel = "noopener";
+  resultado.appendChild(a);
+}
 </script>
-</body>
-</html>
