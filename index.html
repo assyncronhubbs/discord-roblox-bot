@@ -12,144 +12,110 @@ body {
   color: white;
   font-family: Arial, sans-serif;
   text-align: center;
-  padding: 25px;
+  padding: 40px;
 }
 
-h1 { color: #a78bfa; }
+h1, h2 { color: white; }
+
+a {
+  color: #a78bfa;
+  display: inline-block;
+  margin-top: 15px;
+}
+
+button {
+  background: transparent;
+  color: #a78bfa;
+  border: 1px solid #a78bfa;
+  border-radius: 6px;
+  padding: 10px 18px;
+  margin-top: 12px;
+  cursor: pointer;
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+  margin: 15px auto 0;
+  padding: 12px;
+  background: #202027;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+  min-height: 85px;
+}
 
 .server {
-  background: #202027;
-  padding: 18px;
-  margin: 15px auto;
-  border-radius: 12px;
+  margin: 20px auto;
   max-width: 400px;
 }
 
 small { color: #aaa; }
-
-a, button {
-  display: inline-block;
-  background: #8b5cf6;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 8px;
-  text-decoration: none;
-  margin-top: 10px;
-  border: none;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 14px;
-}
-
-button:hover, a:hover {
-  background: #7c3aed;
-}
-
-.generator {
-  background: #202027;
-  padding: 18px;
-  margin: 20px auto;
-  border-radius: 12px;
-  max-width: 400px;
-}
-
-textarea {
-  width: 100%;
-  box-sizing: border-box;
-  min-height: 85px;
-  background: #101014;
-  color: white;
-  border: 1px solid #44404f;
-  border-radius: 8px;
-  padding: 12px;
-  resize: vertical;
-  font-family: Arial, sans-serif;
-}
-
-#resultado {
-  margin-top: 12px;
-}
-
-#mensagem {
-  color: #aaa;
-  font-size: 13px;
-}
 </style>
 </head>
 
 <body>
 
 <h1>ROBLOX SERVER PANEL</h1>
-<p>Notificações recebidas pelo Discord</p>
+<p>Gerador de entrada para servidores Roblox</p>
 
-<div class="generator">
-  <h3>ENTRAR EM UM SERVIDOR</h3>
+<h2>Entrar em um servidor</h2>
 
-  <textarea
-    id="codigo"
-    placeholder="Cole aqui a mensagem do servidor..."
-  ></textarea>
+<textarea id="codigo" placeholder="Cole a mensagem do servidor aqui..."></textarea>
 
-  <button onclick="colarServidor()">
-    COLAR SERVIDOR
-  </button>
+<button onclick="colarServidor()">COLAR SERVIDOR</button>
 
-  <div id="resultado"></div>
-  <p id="mensagem"></p>
-</div>
+<p id="status">Aguardando servidor...</p>
+<div id="resultado"></div>
 
+<hr style="border-color:#333;margin:35px 0">
+
+<h2>Notificações do Discord</h2>
 <div id="servers">Carregando...</div>
 
 <script>
 const JOINER_URL =
-  "https://assyncronhubbs.github.io/discord-roblox-bot/joiner/";
+"https://assyncronhubbs.github.io/discord-roblox-bot/joiner/";
 
 function identificarServidor(texto) {
   const match = texto.match(
     /TeleportToPlaceInstance\s*\(\s*(\d+)\s*,\s*["']([^"']+)["']/i
   );
 
+  const resultado = document.getElementById("resultado");
+  const status = document.getElementById("status");
+
   if (!match) {
-    document.getElementById("resultado").innerHTML = "";
-    document.getElementById("mensagem").textContent =
-      "Não foi possível identificar o servidor.";
+    resultado.innerHTML = "";
+    status.textContent = "Servidor não identificado.";
     return;
   }
 
-  const placeId = match[1];
-  const gameInstanceId = match[2];
-
   const link = JOINER_URL +
-    "?placeId=" + encodeURIComponent(placeId) +
-    "&gameInstanceId=" + encodeURIComponent(gameInstanceId);
+    "?placeId=" + encodeURIComponent(match[1]) +
+    "&gameInstanceId=" + encodeURIComponent(match[2]);
 
-  document.getElementById("mensagem").textContent = "";
+  status.textContent = "Servidor identificado!";
 
-  document.getElementById("resultado").innerHTML = `
+  resultado.innerHTML = `
     <a href="${link}" target="_blank" rel="noopener">
-      ENTRAR NO SERVIDOR
+      ABRIR NO ROBLOX
     </a>
   `;
 }
 
 async function colarServidor() {
-  const campo = document.getElementById("codigo");
-  const mensagem = document.getElementById("mensagem");
-
   try {
     const texto = await navigator.clipboard.readText();
 
-    if (!texto.trim()) {
-      mensagem.textContent = "A área de transferência está vazia.";
-      return;
-    }
-
-    campo.value = texto;
+    document.getElementById("codigo").value = texto;
     identificarServidor(texto);
 
-  } catch (erro) {
-    mensagem.textContent =
-      "Permita o acesso à área de transferência ou cole o código manualmente.";
+  } catch {
+    document.getElementById("status").textContent =
+      "Permita o acesso à área de transferência ou cole manualmente.";
   }
 }
 
@@ -169,7 +135,7 @@ async function carregarServidores() {
       "https://discord-roblox-bot-526q.onrender.com/servers"
     );
 
-    if (!resposta.ok) throw new Error("Erro na API");
+    if (!resposta.ok) throw new Error();
 
     const servidores = await resposta.json();
 
@@ -185,7 +151,7 @@ async function carregarServidores() {
         <small>${new Date(servidor.receivedAt).toLocaleString("pt-BR")}</small>
         <br>
         <a href="${servidor.joinUrl}" target="_blank" rel="noopener">
-          ENTRAR NO SERVIDOR
+          ABRIR NO ROBLOX
         </a>
       </div>
     `).join("");
