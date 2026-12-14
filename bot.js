@@ -18,10 +18,8 @@ const CHANNEL_ID = process.env.CHANNEL_ID;
 let servers = [];
 
 client.once('ready', () => {
-  console.log('================================');
   console.log('BOT ONLINE:', client.user.tag);
-  console.log('CANAL:', CHANNEL_ID);
-  console.log('================================');
+  console.log('CANAL MONITORADO:', CHANNEL_ID);
 });
 
 client.on('messageCreate', message => {
@@ -39,20 +37,21 @@ client.on('messageCreate', message => {
     });
 
     servers = servers.slice(0, 20);
+
     console.log('NOVA NOTIFICAÇÃO:', place[1]);
   }
 });
 
 client.on('shardReady', id => {
-  console.log('Gateway conectado. Shard:', id);
+  console.log('GATEWAY CONECTADO:', id);
 });
 
 client.on('shardDisconnect', (event, id) => {
-  console.log('DESCONECTADO:', event.code, event.reason, 'Shard:', id);
+  console.log('DESCONECTADO:', event.code, event.reason);
 });
 
 client.on('shardReconnecting', id => {
-  console.log('TENTANDO RECONECTAR. Shard:', id);
+  console.log('TENTANDO RECONECTAR:', id);
 });
 
 client.on('shardError', error => {
@@ -83,6 +82,14 @@ if (!TOKEN) {
   console.error('DISCORD_TOKEN NÃO CONFIGURADO!');
 } else {
   console.log('Token encontrado. Iniciando conexão...');
+
+  console.log('Estado inicial:', client.isReady());
+
+  setTimeout(() => {
+    console.log('===== DIAGNÓSTICO =====');
+    console.log('Conectado:', client.isReady());
+    console.log('Status WebSocket:', client.ws.status);
+  }, 15000);
 
   client.login(TOKEN)
     .then(() => console.log('LOGIN INICIADO COM SUCESSO!'))
