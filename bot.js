@@ -25,7 +25,6 @@ client.once('ready', () => {
 client.on('messageCreate', (message) => {
   if (message.author.bot && message.channelId === CHANNEL_ID) {
     const content = message.content;
-
     const place = content.match(/TeleportToPlaceInstance\((\d+)/);
 
     if (place) {
@@ -35,10 +34,13 @@ client.on('messageCreate', (message) => {
       });
 
       servers = servers.slice(0, 20);
-
       console.log('Nova notificação recebida!');
     }
   }
+});
+
+client.on('error', error => {
+  console.error('Erro do cliente Discord:', error);
 });
 
 app.get('/servers', (req, res) => {
@@ -52,6 +54,9 @@ app.get('/', (req, res) => {
 app.listen(process.env.PORT || 3000, () => {
   console.log('Servidor web iniciado!');
 });
+
+console.log('Token configurado:', Boolean(TOKEN));
+console.log('Tentando conectar ao Discord...');
 
 client.login(TOKEN).catch(error => {
   console.error('Erro ao conectar ao Discord:', error);
