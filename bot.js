@@ -84,7 +84,9 @@ app.listen(process.env.PORT || 3000, () => {
 if (!TOKEN) {
   console.error('TOKEN NÃO CONFIGURADO!');
 } else {
-  client.login(TOKEN).catch(error => {
-    console.error('ERRO NO LOGIN:', error);
-  });
+  console.log('TENTANDO LOGIN NO DISCORD...');
+
+  client.login(TOKEN)
+    .then(() => console.log('LOGIN SOLICITADO!'))
+    .catch(error => console.error('ERRO NO LOGIN:', error));
 }
