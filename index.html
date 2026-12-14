@@ -4,31 +4,64 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Roblox Server Panel</title>
+
 <style>
-* { box-sizing: border-box; }
 body {
-  margin: 0;
-  background: #0d1117;
+  background: #101014;
   color: white;
   font-family: Arial, sans-serif;
+  text-align: center;
   padding: 25px;
 }
-.container {
-  max-width: 600px;
-  margin: 50px auto;
-  background: #161b22;
-  padding: 25px;
-  border-radius: 15px;
+h1 { color: #a78bfa; }
+.server {
+  background: #202027;
+  padding: 18px;
+  margin: 15px auto;
+  border-radius: 12px;
+  max-width: 400px;
 }
-h1 { color: #8b9cff; }
-p { color: #aaa; }
+small { color: #aaa; }
 </style>
 </head>
+
 <body>
-<div class="container">
-  <h1>Roblox Server Panel</h1>
-  <p>Painel de servidores autorizados.</p>
-  <div id="servers">Nenhum servidor recebido.</div>
-</div>
+<h1>ROBLOX SERVER PANEL</h1>
+<p>Notificações recebidas pelo Discord</p>
+
+<div id="servers">Carregando...</div>
+
+<script>
+async function carregarServidores() {
+  const painel = document.getElementById("servers");
+
+  try {
+    const resposta = await fetch(
+      "https://discord-roblox-bot-526q.onrender.com/servers"
+    );
+
+    const servidores = await resposta.json();
+
+    if (servidores.length === 0) {
+      painel.textContent = "Nenhuma notificação recebida.";
+      return;
+    }
+
+    painel.innerHTML = servidores.map(servidor => `
+      <div class="server">
+        <h3>Servidor detectado</h3>
+        <p>Place ID: ${servidor.placeId}</p>
+        <small>${new Date(servidor.receivedAt).toLocaleString("pt-BR")}</small>
+      </div>
+    `).join("");
+
+  } catch {
+    painel.textContent = "Não foi possível carregar as notificações.";
+  }
+}
+
+carregarServidores();
+setInterval(carregarServidores, 10000);
+</script>
 </body>
 </html>
