@@ -85,12 +85,21 @@ app.listen(process.env.PORT || 3000, () => {
   console.log('SERVIDOR WEB INICIADO!');
 });
 
+// TESTE DE CONEXÃO
 if (!TOKEN) {
-  console.error('DISCORD_TOKEN NÃO CONFIGURADO!');
+  console.error('TOKEN NÃO CONFIGURADO!');
 } else {
-  console.log('Token encontrado. Iniciando conexão...');
+  console.log('Iniciando teste de conexão...');
+
+  setTimeout(() => {
+    console.log('Teste: tentando conectar ao Discord...');
+  }, 3000);
 
   client.login(TOKEN)
-    .then(() => console.log('LOGIN INICIADO COM SUCESSO!'))
-    .catch(error => console.error('FALHA NO LOGIN:', error));
+    .then(() => {
+      console.log('LOGIN ACEITO PELO DISCORD!');
+    })
+    .catch(error => {
+      console.error('ERRO NO LOGIN:', error);
+    });
 }
