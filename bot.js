@@ -1,6 +1,14 @@
 
 const { Client, GatewayIntentBits } = require('discord.js');
 const express = require('express');
+const https = require('https');
+
+https.get('https://discord.com/api/v10/gateway', res => {
+  console.log('TESTE DISCORD:', res.statusCode);
+  res.resume();
+}).on('error', err => {
+  console.log('ERRO DE REDE:', err.message);
+});
 
 const app = express();
 
@@ -12,7 +20,6 @@ const client = new Client({
   ]
 });
 
-// LOGS INTERNOS DO DISCORD
 client.on('debug', info => {
   console.log('[DISCORD DEBUG]', info);
 });
@@ -44,7 +51,6 @@ client.on('messageCreate', message => {
     });
 
     servers = servers.slice(0, 20);
-
     console.log('NOVA NOTIFICAÇÃO:', place[1]);
   }
 });
@@ -85,7 +91,6 @@ app.listen(process.env.PORT || 3000, () => {
   console.log('SERVIDOR WEB INICIADO!');
 });
 
-// TESTE DE CONEXÃO
 if (!TOKEN) {
   console.error('TOKEN NÃO CONFIGURADO!');
 } else {
