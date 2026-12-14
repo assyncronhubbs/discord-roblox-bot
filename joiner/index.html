@@ -1,0 +1,38 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrando no Roblox</title>
+</head>
+<body style="background:#101014;color:white;font-family:Arial;text-align:center;padding:40px">
+
+<h2>Conectando ao Roblox...</h2>
+<p id="status">Preparando entrada...</p>
+<a id="entrar" hidden style="color:#a78bfa">Abrir no Roblox</a>
+
+<script>
+const params = new URLSearchParams(location.search);
+const placeId = params.get("placeId");
+const gameInstanceId = params.get("gameInstanceId");
+
+const status = document.getElementById("status");
+const entrar = document.getElementById("entrar");
+
+if (!/^\d+$/.test(placeId || "") || !gameInstanceId) {
+  status.textContent = "Link inválido ou incompleto.";
+} else {
+  const destino = new URL("https://www.roblox.com/games/start");
+  destino.searchParams.set("placeId", placeId);
+  destino.searchParams.set("gameInstanceId", gameInstanceId);
+
+  entrar.href = destino.toString();
+  entrar.hidden = false;
+
+  status.textContent = "Toque abaixo para entrar no servidor.";
+}
+</script>
+
+</body>
+</html>
