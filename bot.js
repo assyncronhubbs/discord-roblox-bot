@@ -61,14 +61,6 @@ client.on('shardError', error => {
   console.error('ERRO NA CONEXÃO:', error);
 });
 
-client.on('shardDisconnect', event => {
-  console.log('DISCORD DESCONECTADO:', event.code);
-});
-
-client.on('shardReconnecting', () => {
-  console.log('TENTANDO RECONECTAR AO DISCORD...');
-});
-
 app.get('/', (req, res) => {
   res.send('Roblox Server Bot online!');
 });
@@ -81,12 +73,37 @@ app.listen(process.env.PORT || 3000, () => {
   console.log('SERVIDOR WEB INICIADO!');
 });
 
-if (!TOKEN) {
-  console.error('TOKEN NÃO CONFIGURADO!');
-} else {
-  console.log('TENTANDO LOGIN NO DISCORD...');
+async function iniciarBot() {
+  if (!TOKEN) {
+    console.error('TOKEN NÃO CONFIGURADO!');
+    return;
+  }
+
+  try {
+    console.log('TESTANDO CONEXÃO COM A API...');
+
+    const resposta = await fetch(
+      'https://discord.com/api/v10/gateway'
+    );
+
+    console.log('RESPOSTA DA API:', resposta.status);
+
+    const dados = await resposta.json();
+
+    console.log(
+      'GATEWAY:',
+      dados.url ? 'ACESSÍVEL' : 'INDISPONÍVEL'
+    );
+
+  } catch (erro) {
+    console.error('ERRO NA CONEXÃO:', erro.message);
+  }
+
+  console.log('INICIANDO LOGIN DO BOT...');
 
   client.login(TOKEN)
-    .then(() => console.log('LOGIN SOLICITADO!'))
-    .catch(error => console.error('ERRO NO LOGIN:', error));
+    .then(() => console.log('LOGIN ACEITO!'))
+    .catch(erro => console.error('ERRO NO LOGIN:', erro));
 }
+
+iniciarBot();
