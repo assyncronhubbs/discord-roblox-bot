@@ -25,7 +25,6 @@ client.once('ready', () => {
 });
 
 client.on('messageCreate', async message => {
-  if (message.author.bot) return;
   if (message.channelId !== CHANNEL_ID) return;
 
   const match = message.content.match(
