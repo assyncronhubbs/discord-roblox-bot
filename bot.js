@@ -24,7 +24,8 @@ client.once('ready', () => {
   console.log('CANAL:', CHANNEL_ID);
 });
 
-client.on('messageCreate', message => {
+client.on('messageCreate', async message => {
+  if (message.author.bot) return;
   if (message.channelId !== CHANNEL_ID) return;
 
   const match = message.content.match(
@@ -51,6 +52,15 @@ client.on('messageCreate', message => {
 
   console.log('NOVO SERVIDOR:', placeId);
   console.log('LINK:', joinUrl);
+
+  try {
+    await message.channel.send(
+      `Servidor encontrado! Entre pelo link:\n${joinUrl}`
+    );
+    console.log('LINK ENVIADO AO DISCORD!');
+  } catch (error) {
+    console.error('ERRO AO ENVIAR LINK:', error);
+  }
 });
 
 client.on('error', error => {
@@ -87,13 +97,6 @@ async function iniciarBot() {
     );
 
     console.log('RESPOSTA DA API:', resposta.status);
-
-    const dados = await resposta.json();
-
-    console.log(
-      'GATEWAY:',
-      dados.url ? 'ACESSÍVEL' : 'INDISPONÍVEL'
-    );
 
   } catch (erro) {
     console.error('ERRO NA CONEXÃO:', erro.message);
